@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEOUL FIRE | Unlimited Korean BBQ & Grill — Table Self-Ordering</title>
+  <!-- Google Fonts: Oswald for bold condensed headers & Inter for clean readability -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. CSS VARIABLES & DESIGN TOKENS
+       ========================================================================== */
+    :root {
+      /* Core Palette */
+      --bg-primary: #121212;
+      --bg-surface: #1e1e1e;
+      --bg-surface-elevated: #27272a;
+      --bg-input: #18181b;
+
+      /* Brand Accents */
+      --brand-red: #e63946;
+      --brand-red-hover: #d62839;
+      --brand-red-glow: rgba(230, 57, 70, 0.25);
+      --brand-amber: #f4a261;
+      --brand-amber-soft: rgba(244, 162, 97, 0.15);
+      --status-green: #2ec4b6;
+      --status-green-soft: rgba(46, 196, 182, 0.15);
+
+      /* Typography Colors */
+      --text-primary: #f8f9fa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+
+      /* Borders & Shadows */
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --border-focus: #e63946;
+      --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --shadow-floating: 0 -8px 30px rgba(0, 0, 0, 0.65);
+
+      /* Radii & Spacing */
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 9999px;
+      --header-height: 68px;
+      --transition-fast: 0.18s ease;
+      --transition-smooth: 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* ==========================================================================
+       2. RESET & BASE STYLES
+       ========================================================================== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+      border: none;
+      outline: none;
+      background: none;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* Custom Scrollbar for horizontal pills & drawers */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3f3f46;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       3. TABLE & RECEIPT VERIFICATION GATE (QR LANDING SCREEN)
+       ========================================================================== */
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background:
+        radial-gradient(circle at top right, rgba(230, 57, 70, 0.22), transparent 48%),
+        radial-gradient(circle at bottom left, rgba(244, 162, 97, 0.14), transparent 50%),
+        var(--bg-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      overflow-y: auto;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .gate-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 1.5rem;
+      box-shadow: var(--shadow-card);
+      position: relative;
+    }
+
+    .qr-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: var(--brand-amber-soft);
+      color: var(--brand-amber);
+      border: 1px solid rgba(244, 162, 97, 0.3);
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .brand-flame {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--brand-red), #b51724);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px var(--brand-red-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.95rem;
+      line-height: 1.05;
+      color: var(--text-primary);
+    }
+
+    .brand-title span {
+      color: var(--brand-red);
+    }
+
+    .brand-subtitle {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.35rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.45rem;
+    }
+
+    .form-label span.hint {
+      font-weight: 400;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+    }
+
+    .form-control {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .form-control:focus {
+      border-color: var(--brand-red);
+      box-shadow: 0 0 0 3px var(--brand-red-glow);
+    }
+
+    .form-control.error {
+      border-color: #ff4d5a;
+      box-shadow: 0 0 0 3px rgba(255, 77, 90, 0.2);
+    }
+
+    select.form-control {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      padding-right: 2.5rem;
+    }
+
+    .error-msg {
+      display: none;
+      color: #ff6b76;
+      font-size: 0.78rem;
+      margin-top: 0.35rem;
+      font-weight: 500;
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--brand-red), var(--brand-red-hover));
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding: 0.95rem 1.25rem;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      box-shadow: 0 8px 20px var(--brand-red-glow);
+      transition: transform var(--transition-fast), filter var(--transition-fast);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-demo {
+      width: 100%;
+      margin-top: 0.75rem;
+      background: transparent;
+      border: 1px dashed rgba(244, 162, 97, 0.45);
+      color: var(--brand-amber);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.7rem 1rem;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: background var(--transition-fast);
+    }
+
+    .btn-demo:hover {
+      background: var(--brand-amber-soft);
+    }
+
+    .gate-footer-note {
+      margin-top: 1.15rem;
+      padding-top: 0.95rem;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       4. STICKY TOP SESSION BAR & NAVIGATION
+       ========================================================================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      padding-bottom: 100px; /* Room for floating order tray */
+    }
+
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(18, 18, 18, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .header-logo-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--brand-red);
+      display: grid;
+      place-items: center;
+    }
+
+    .header-brand-name {
+      font-family: 'Oswald', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .header-brand-name span {
+      color: var(--brand-red);
+    }
+
+    .session-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .session-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 0.35rem 0.7rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .session-badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--status-green);
+      box-shadow: 0 0 8px var(--status-green);
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
+    }
+
+    .session-badge strong {
+      color: var(--brand-amber);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-icon-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 0.45rem 0.8rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.78rem;
+      font-weight: 600;
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .btn-icon-pill:hover {
+      border-color: var(--brand-amber);
+    }
+
+    .history-count-badge {
+      background: var(--brand-red);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.1rem 0.42rem;
+      border-radius: var(--radius-pill);
+    }
+
+    /* ==========================================================================
+       5. HERO BANNER & UNLIMITED RULES STRIP
+       ========================================================================== */
+    .main-container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    .hero-banner {
+      background:
+        linear-gradient(120deg, rgba(230, 57, 70, 0.22) 0%, rgba(30, 30, 30, 0.95) 55%, rgba(244, 162, 97, 0.14) 100%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.35rem;
+      margin-bottom: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .unli-tag {
+      background: var(--status-green-soft);
+      color: var(--status-green);
+      border: 1px solid rgba(46, 196, 182, 0.35);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hero-banner h2 {
+      font-size: 1.45rem;
+      line-height: 1.15;
+    }
+
+    .hero-banner p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      max-width: 680px;
+    }
+
+    .rules-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-top: 0.25rem;
+    }
+
+    .rule-chip {
+      font-size: 0.75rem;
+      color: var(--brand-amber);
+      background: rgba(0, 0, 0, 0.32);
+      padding: 0.3rem 0.65rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(244, 162, 97, 0.2);
+    }
+
+    /* ==========================================================================
+       6. CATEGORY TABS & SEARCH BAR
+       ========================================================================== */
+    .controls-bar {
+      position: sticky;
+      top: 58px;
+      z-index: 40;
+      background: rgba(18, 18, 18, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 0.65rem 0;
+      margin-bottom: 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .category-tabs {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.35rem;
+      scrollbar-width: none;
+    }
+
+    .category-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      flex-shrink: 0;
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.83rem;
+      font-weight: 600;
+      transition: all var(--transition-fast);
+    }
+
+    .cat-pill:hover {
+      color: var(--text-primary);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+
+    .cat-pill.active {
+      background: var(--brand-red);
+      border-color: var(--brand-red);
+      color: #fff;
+      box-shadow: 0 4px 14px var(--brand-red-glow);
+    }
+
+    /* ==========================================================================
+       7. MENU GRID & FOOD CARDS
+       ========================================================================== */
+    .section-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 0.9rem;
+    }
+
+    .section-heading h3 {
+      font-size: 1.3rem;
+      color: var(--text-primary);
+    }
+
+    .section-heading span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .menu-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .menu-card:hover {
+      border-color: rgba(244, 162, 97, 0.35);
+      transform: translateY(-2px);
+    }
+
+    .menu-card.selected {
+      border-color: var(--brand-red);
+      box-shadow: 0 0 0 1px var(--brand-red);
+    }
+
+    .card-media {
+      position: relative;
+      height: 165px;
+      background: linear-gradient(135deg, #27272a, #18181b);
+      overflow: hidden;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+
+    .menu-card:hover .card-media img {
+      transform: scale(1.04);
+    }
+
+    /* Fallback visual if offline during presentation */
+    .media-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #2a181b, #1e1e1e);
+      color: var(--brand-amber);
+      font-size: 2.2rem;
+      gap: 0.25rem;
+    }
+
+    .media-fallback span {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .card-badge-top {
+      position: absolute;
+      top: 0.65rem;
+      left: 0.65rem;
+      background: rgba(18, 18, 18, 0.82);
+      backdrop-filter: blur(6px);
+      color: var(--brand-amber);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(244, 162, 97, 0.3);
+    }
+
+    .card-price-pill {
+      position: absolute;
+      bottom: 0.65rem;
+      right: 0.65rem;
+      background: var(--brand-red);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.22rem 0.6rem;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-body {
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-korean-name {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--brand-amber);
+      margin-bottom: 0.15rem;
+    }
+
+    .card-title {
+      font-family: 'Inter', sans-serif;
+      text-transform: none;
+      letter-spacing: -0.01em;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .card-desc {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.9rem;
+      flex: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .serving-limit {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Quantity Stepper [- 0 +] */
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-pill);
+      padding: 0.2rem;
+    }
+
+    .qty-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: var(--bg-surface-elevated);
+      transition: background var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .qty-btn:hover:not(:disabled) {
+      background: var(--brand-red);
+      color: #fff;
+    }
+
+    .qty-btn:active:not(:disabled) {
+      transform: scale(0.92);
+    }
+
+    .qty-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .qty-value {
+      min-width: 32px;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .qty-value.has-items {
+      color: var(--brand-amber);
+    }
+
+    /* ==========================================================================
+       8. FLOATING BOTTOM ORDER TRAY
+       ========================================================================== */
+    .floating-tray {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      padding: 0.85rem 1rem;
+      background: rgba(24, 24, 27, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(230, 57, 70, 0.4);
+      box-shadow: var(--shadow-floating);
+      transform: translateY(110%);
+      transition: transform var(--transition-smooth);
+    }
+
+    .floating-tray.visible {
+      transform: translateY(0);
+    }
+
+    .tray-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .tray-summary {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .tray-count-circle {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--brand-red);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .tray-text strong {
+      display: block;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+
+    .tray-text span {
+      font-size: 0.76rem;
+      color: var(--status-green);
+      font-weight: 600;
+    }
+
+    .btn-review-order {
+      background: linear-gradient(135deg, var(--brand-red), var(--brand-red-hover));
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 0.8rem 1.25rem;
+      border-radius: var(--radius-md);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: 0 6px 18px var(--brand-red-glow);
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       9. SLIDE-UP CART DRAWER & MODALS (HISTORY / CONFIRMATION)
+       ========================================================================== */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .drawer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 90;
+      max-width: 640px;
+      margin: 0 auto;
+      max-height: 88vh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-bottom: none;
+      border-radius: 24px 24px 0 0;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(105%);
+      transition: transform var(--transition-smooth);
+      box-shadow: var(--shadow-floating);
+    }
+
+    .drawer.open {
+      transform: translateY(0);
+    }
+
+    .drawer-handle {
+      width: 44px;
+      height: 5px;
+      background: #3f3f46;
+      border-radius: 999px;
+      margin: 0.75rem auto 0.25rem;
+    }
+
+    .drawer-header {
+      padding: 0.85rem 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-header h3 {
+      font-size: 1.25rem;
+    }
+
+    .btn-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-surface-elevated);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+    }
+
+    .drawer-body {
+      padding: 1.15rem 1.25rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .cart-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .cart-item-info strong {
+      display: block;
+      font-size: 0.92rem;
+    }
+
+    .cart-item-info span {
+      font-size: 0.75rem;
+      color: var(--brand-amber);
+    }
+
+    .notes-box {
+      margin-top: 1rem;
+    }
+
+    .notes-box label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.4rem;
+    }
+
+    .notes-box textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.75rem;
+      font-size: 0.88rem;
+      resize: none;
+      min-height: 70px;
+    }
+
+    .notes-box textarea:focus {
+      border-color: var(--brand-amber);
+    }
+
+    .drawer-footer {
+      padding: 1rem 1.25rem 1.35rem;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+    }
+
+    .billing-summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .billing-summary-row strong {
+      color: var(--status-green);
+      font-size: 1rem;
+    }
+
+    /* ==========================================================================
+       10. ORDER CONFIRMATION MODAL & HISTORY ITEMS
+       ========================================================================== */
+    .center-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -46%) scale(0.95);
+      z-index: 95;
+      width: calc(100% - 2rem);
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 1.5rem;
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.28s ease;
+      box-shadow: var(--shadow-card);
+    }
+
+    .center-modal.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .success-check {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--status-green-soft);
+      border: 2px solid var(--status-green);
+      color: var(--status-green);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 1rem;
+      animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .ticket-box {
+      background: var(--bg-input);
+      border: 1px dashed rgba(244, 162, 97, 0.45);
+      border-radius: var(--radius-md);
+      padding: 0.9rem;
+      margin: 1rem 0 1.25rem;
+      text-align: left;
+      font-size: 0.84rem;
+    }
+
+    .ticket-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.25rem 0;
+    }
+
+    .ticket-row span:first-child {
+      color: var(--text-secondary);
+    }
+
+    .ticket-row strong {
+      color: var(--text-primary);
+    }
+
+    /* Order History Card inside Drawer */
+    .history-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.95rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .history-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .status-pill-preparing {
+      background: var(--brand-amber-soft);
+      color: var(--brand-amber);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--radius-pill);
+    }
+
+    .history-items-list {
+      list-style: none;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+
+    .history-items-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.2rem 0;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 120;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--brand-amber);
+      color: var(--text-primary);
+      padding: 0.6rem 1rem;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-card);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 480px) {
+      .header-inner {
+        padding: 0.65rem 0.85rem;
+      }
+      .controls-bar {
+        top: 92px;
+      }
+      .hero-banner h2 {
+        font-size: 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       1. TABLE & RECEIPT VERIFICATION GATE (QR SCAN ENTRY SCREEN)
+       ======================================================================== -->
+  <section id="verificationGate" class="gate-overlay" aria-labelledby="gateHeading">
+    <div class="gate-card">
+      <div class="qr-badge">
+        <!-- QR Icon SVG -->
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="3" width="7" height="7"></rect>
+          <rect x="14" y="3" width="7" height="7"></rect>
+          <rect x="14" y="14" width="7" height="7"></rect>
+          <rect x="3" y="14" width="7" height="7"></rect>
+        </svg>
+        TABLE QR SELF-ORDERING PORTAL
+      </div>
+
+      <div class="brand-lockup">
+        <div class="brand-flame" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff">
+            <path d="M12 2c.5 3.5-1.5 5.5-1.5 5.5s2.5-.5 3.5-3c2.5 2.5 4 6 4 9.5a6 6 0 0 1-12 0c0-3.5 2-7.5 6-12zm0 16a2.5 2.5 0 0 0 2.5-2.5c0-1.5-1.2-2.8-2.5-4-1.3 1.2-2.5 2.5-2.5 4A2.5 2.5 0 0 0 12 18z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 id="gateHeading" class="brand-title">SEOUL <span>FIRE</span></h1>
+          <div style="font-size: 0.78rem; color: var(--brand-amber); font-weight: 600;">UNLIMITED KOREAN BBQ &amp; GRILL</div>
+        </div>
+      </div>
+
+      <p class="brand-subtitle">
+        Welcome! Enter your assigned <strong>Table Number</strong> and official <strong>Receipt / OR Number</strong> from your initial cashier slip to unlock unlimited meat &amp; side refills.
+      </p>
+
+      <form id="verificationForm" novalidate>
+        <!-- Table Number Selector -->
+        <div class="form-group">
+          <label class="form-label" for="tableSelect">
+            Table Number <span class="hint">Required</span>
+          </label>
+          <select id="tableSelect" class="form-control" required>
+            <option value="">-- Select Your Grill Table --</option>
+          </select>
+          <div id="tableError" class="error-msg">Please select your assigned table number.</div>
+        </div>
+
+        <!-- Official Receipt Input -->
+        <div class="form-group">
+          <label class="form-label" for="receiptInput">
+            Official Receipt / OR Number <span class="hint">Printed on top of slip</span>
+          </label>
+          <input
+            type="text"
+            id="receiptInput"
+            class="form-control"
+            placeholder="e.g., OR-2026-8841"
+            autocomplete="off"
+            required
+          />
+          <div id="receiptError" class="error-msg">Please enter a valid Receipt / OR Number (min. 4 characters).</div>
+        </div>
+
+        <button type="submit" class="btn-primary">
+          Unlock Unlimited Menu
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+
+        <!-- Helpful Demo Fill Button for Classroom Presentation -->
+        <button type="button" id="fillDemoBtn" class="btn-demo">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          Quick Demo Fill (Table 07 &bull; OR-2026-8841)
+        </button>
+      </form>
+
+      <div class="gate-footer-note">
+        Unlimited Dining Session: 120 Mins &bull; No Leftover Policy Applies (₱200/head)
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================================
+       2. MAIN ORDERING APPLICATION SHELL
+       ======================================================================== -->
+  <div class="app-shell">
+    <!-- Sticky Top Session Bar -->
+    <header class="top-header">
+      <div class="header-inner">
+        <div class="header-brand">
+          <div class="header-logo-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff">
+              <path d="M12 2c.5 3.5-1.5 5.5-1.5 5.5s2.5-.5 3.5-3c2.5 2.5 4 6 4 9.5a6 6 0 0 1-12 0c0-3.5 2-7.5 6-12z"/>
+            </svg>
+          </div>
+          <span class="header-brand-name">SEOUL <span>FIRE</span></span>
+        </div>
+
+        <!-- Active Table & Receipt Info -->
+        <div class="session-pill-group">
+          <div class="session-badge" title="Active Unlimited Dining Session">
+            <span class="dot"></span>
+            <span id="activeTableDisplay">Table --</span>
+            <span>&bull;</span>
+            <strong id="activeReceiptDisplay">OR-----</strong>
+          </div>
+        </div>
+
+        <!-- Action Buttons: Order History & Switch Table -->
+        <div class="header-actions">
+          <button type="button" id="openHistoryBtn" class="btn-icon-pill">
+            My Orders
+            <span id="historyCountBadge" class="history-count-badge">0</span>
+          </button>
+          <button type="button" id="switchSessionBtn" class="btn-icon-pill" title="Change Table or Receipt">
+            Switch
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Hero Banner -->
+      <section class="hero-banner">
+        <div class="hero-top-row">
+          <span class="unli-tag">&#9679; Unlimited Refill Session Active</span>
+          <span style="font-size: 0.78rem; color: var(--text-secondary);">All Refills: <strong style="color: var(--status-green);">₱0.00 (Included)</strong></span>
+        </div>
+        <h2>Craving Another Round? Order Straight to Your Grill.</h2>
+        <p>Select your favorite premium meats, banchan side dishes, and hot stews below. Fresh plates will be delivered straight to your table.</p>
+        <div class="rules-strip">
+          <span class="rule-chip">&#128293; Max 2 meat plates per item each round</span>
+          <span class="rule-chip">&#9201; Avg. kitchen prep: 4–6 mins</span>
+          <span class="rule-chip">&#9851; Order only what you can finish</span>
+        </div>
+      </section>
+
+      <!-- Category Filter Tabs -->
+      <nav class="controls-bar" aria-label="Menu Categories">
+        <div class="category-tabs" id="categoryTabs">
+          <button type="button" class="cat-pill active" data-category="all">All Items</button>
+          <button type="button" class="cat-pill" data-category="meats">Premium Meats</button>
+          <button type="button" class="cat-pill" data-category="banchan">Banchan (Sides)</button>
+          <button type="button" class="cat-pill" data-category="kitchen">Hot Kitchen &amp; Soups</button>
+          <button type="button" class="cat-pill" data-category="sauces">Sauces &amp; Wraps</button>
+          <button type="button" class="cat-pill" data-category="drinks">Drinks &amp; Add-ons</button>
+        </div>
+      </nav>
+
+      <!-- Menu Section Title & Grid -->
+      <div class="section-heading">
+        <h3 id="currentCategoryTitle">All Unlimited Menu Items</h3>
+        <span id="itemCountLabel">20 items available</span>
+      </div>
+
+      <section id="menuGrid" class="menu-grid" aria-live="polite">
+        <!-- Menu cards dynamically rendered via JavaScript -->
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       3. FLOATING BOTTOM ORDER TRAY
+       ======================================================================== -->
+  <div id="floatingTray" class="floating-tray" role="region" aria-label="Current Refill Tray">
+    <div class="tray-inner">
+      <div class="tray-summary">
+        <div id="trayTotalCount" class="tray-count-circle">0</div>
+        <div class="tray-text">
+          <strong id="trayItemSummary">0 plates selected</strong>
+          <span>Included in Unlimited Set &bull; ₱0.00</span>
+        </div>
+      </div>
+      <button type="button" id="openCartBtn" class="btn-review-order">
+        Review Refill Order
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       4. SHARED BACKDROP & SLIDE-UP CART DRAWER
+       ======================================================================== -->
+  <div id="modalBackdrop" class="backdrop"></div>
+
+  <!-- Slide-Up Cart Review Drawer -->
+  <aside id="cartDrawer" class="drawer" aria-labelledby="cartDrawerTitle">
+    <div class="drawer-handle"></div>
+    <div class="drawer-header">
+      <h3 id="cartDrawerTitle">Your Refill Tray</h3>
+      <button type="button" id="closeCartBtn" class="btn-close" aria-label="Close Cart">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div id="cartItemsContainer">
+        <!-- Selected cart items rendered here -->
+      </div>
+      <div class="notes-box">
+        <label for="kitchenNotes">Special Kitchen Request (Optional)</label>
+        <textarea
+          id="kitchenNotes"
+          placeholder="e.g., Extra crispy samgyupsal, less spicy kimchi stew, extra lettuce..."
+        ></textarea>
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <div class="billing-summary-row">
+        <span>Refill Round Charge (<span id="drawerTableTag">Table --</span>)</span>
+        <strong>₱0.00 (Unli Set)</strong>
+      </div>
+      <button type="button" id="submitOrderBtn" class="btn-primary">
+        Send Refill Order to Kitchen
+      </button>
+    </div>
+  </aside>
+
+  <!-- Slide-Up Live Order History Drawer -->
+  <aside id="historyDrawer" class="drawer" aria-labelledby="historyDrawerTitle">
+    <div class="drawer-handle"></div>
+    <div class="drawer-header">
+      <h3 id="historyDrawerTitle">Submitted Refill Rounds</h3>
+      <button type="button" id="closeHistoryBtn" class="btn-close" aria-label="Close Order History">&times;</button>
+    </div>
+    <div class="drawer-body" id="historyListContainer">
+      <!-- Submitted orders rendered here -->
+    </div>
+  </aside>
+
+  <!-- ========================================================================
+       5. ORDER CONFIRMATION MODAL
+       ======================================================================== -->
+  <div id="confirmationModal" class="center-modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="success-check" aria-hidden="true">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+    </div>
+    <h3 id="confirmTitle" style="font-size: 1.5rem;">Order Sent to Kitchen!</h3>
+    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.3rem;">
+      Our grill runners are preparing your fresh refill plates now.
+    </p>
+
+    <div class="ticket-box">
+      <div class="ticket-row">
+        <span>Ticket Number:</span>
+        <strong id="confirmTicketNo" style="color: var(--brand-amber);">#SF-1042</strong>
+      </div>
+      <div class="ticket-row">
+        <span>Table &amp; Receipt:</span>
+        <strong id="confirmTableReceipt">Table 07 &bull; OR-2026-8841</strong>
+      </div>
+      <div class="ticket-row">
+        <span>Total Plates/Items:</span>
+        <strong id="confirmItemCount">4 items</strong>
+      </div>
+      <div class="ticket-row">
+        <span>Time Submitted:</span>
+        <strong id="confirmTime">12:30 PM</strong>
+      </div>
+      <div class="ticket-row">
+        <span>Kitchen Status:</span>
+        <strong style="color: var(--status-green);">Preparing on Grill</strong>
+      </div>
+    </div>
+
+    <button type="button" id="closeConfirmBtn" class="btn-primary">
+      Back to Menu
+    </button>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="toastMsg" class="toast" role="status"></div>
+
+  <!-- ========================================================================
+       6. VANILLA JAVASCRIPT APPLICATION LOGIC
+       ======================================================================== -->
+  <script>
+    /**
+     * SEOUL FIRE - Unlimited Korean BBQ Self-Ordering System
+     * Clean, modular vanilla JS built for GitHub Pages static deployment.
+     */
+
+    // ------------------------------------------------------------------------
+    // A. MENU DATABASE (20 Authentic Unlimited Korean BBQ Items)
+    // ------------------------------------------------------------------------
+    const MENU_ITEMS = [
+      // 1. Premium Meats (Pork & Beef)
+      {
+        id: "meat-1",
+        category: "meats",
+        korean: "우삼겹",
+        name: "Woo Samgyup (Beef Belly)",
+        desc: "Paper-thin USDA Choice beef belly slices that sear in seconds with rich marbling.",
+        maxPerRound: 2,
+        unit: "plate (150g)",
+        badge: "Best Seller",
+        emoji: "🥩",
+        image: "https://images.unsplash.com/photo-1590301157890-4810ed352733?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "meat-2",
+        category: "meats",
+        korean: "양념돼지갈비",
+        name: "Spicy Yangnyeom Pork",
+        desc: "Thick-cut pork belly marinated in sweet & smoky gochujang chili glaze.",
+        maxPerRound: 2,
+        unit: "plate (160g)",
+        badge: "Chef's Pick",
+        emoji: "🔥",
+        image: "https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "meat-3",
+        category: "meats",
+        korean: "허브삼겹살",
+        name: "Herb Samgyupsal",
+        desc: "Classic thick pork belly strips infused with rosemary, thyme, and cracked black pepper.",
+        maxPerRound: 2,
+        unit: "plate (160g)",
+        badge: "Classic",
+        emoji: "🥓",
+        image: "https://images.unsplash.com/photo-1603360946369-dc9bb6258143?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "meat-4",
+        category: "meats",
+        korean: "소불고기",
+        name: "Bulgogi Beef",
+        desc: "Tender beef sirloin marinated in sweet soy, Asian pear puree, and toasted sesame.",
+        maxPerRound: 2,
+        unit: "plate (150g)",
+        badge: "Sweet & Savory",
+        emoji: "🍖",
+        image: "https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "meat-5",
+        category: "meats",
+        korean: "마늘차돌박이",
+        name: "Garlic Chadolbaegi",
+        desc: "Delicate beef brisket slices brushed with roasted garlic butter and sea salt.",
+        maxPerRound: 2,
+        unit: "plate (140g)",
+        badge: "Signature",
+        emoji: "🧄",
+        image: "https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=600&q=80"
+      },
+
+      // 2. Banchan (Side Dishes)
+      {
+        id: "banchan-1",
+        category: "banchan",
+        korean: "배추김치",
+        name: "Aged Napa Kimchi",
+        desc: "House-fermented crisp napa cabbage with Korean red pepper flakes and garlic.",
+        maxPerRound: 3,
+        unit: "bowl",
+        badge: "Must Have",
+        emoji: "🥬",
+        image: "https://images.unsplash.com/photo-1583224964978-2257b960c3d3?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "banchan-2",
+        category: "banchan",
+        korean: "어묵볶음",
+        name: "Fish Cake Stir-Fry (Eomuk)",
+        desc: "Savory Busan-style fish cake ribbons glazed in sweet soy and caramelized onions.",
+        maxPerRound: 3,
+        unit: "bowl",
+        badge: "Fan Favorite",
+        emoji: "🍢",
+        image: "https://images.unsplash.com/photo-1534422298391-e4f8c172dddb?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "banchan-3",
+        category: "banchan",
+        korean: "치킨무",
+        name: "Pickled Radish (Mu)",
+        desc: "Crunchy sweet-and-tangy cubed Korean radish to refresh your palate between meats.",
+        maxPerRound: 3,
+        unit: "bowl",
+        badge: "Palate Cleanser",
+        emoji: "🧊",
+        image: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "banchan-4",
+        category: "banchan",
+        korean: "콩나물무침",
+        name: "Seasoned Bean Sprouts",
+        desc: "Blanched crunchy soybean sprouts tossed in pure sesame oil, scallions, and salt.",
+        maxPerRound: 3,
+        unit: "bowl",
+        badge: "Fresh",
+        emoji: "🌱",
+        image: "https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "banchan-5",
+        category: "banchan",
+        korean: "감자조림",
+        name: "Sweet Marble Potatoes",
+        desc: "Braised baby potatoes glazed in honey-soy syrup and topped with toasted sesame seeds.",
+        maxPerRound: 3,
+        unit: "bowl",
+        badge: "Sweet Side",
+        emoji: "🥔",
+        image: "https://images.unsplash.com/photo-1518977676601-b53f82aba655?auto=format&fit=crop&w=600&q=80"
+      },
+
+      // 3. Hot Kitchen & Soups
+      {
+        id: "kitchen-1",
+        category: "kitchen",
+        korean: "김치찌개",
+        name: "Kimchi Jjigae (Stew)",
+        desc: "Bubbling spicy stew simmered with aged kimchi, silky tofu, and pork belly bits.",
+        maxPerRound: 1,
+        unit: "hot pot",
+        badge: "Served Piping Hot",
+        emoji: "🍲",
+        image: "https://images.unsplash.com/photo-1498654896293-37aacf113fd9?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "kitchen-2",
+        category: "kitchen",
+        korean: "계란찜",
+        name: "Steamed Egg (Gyeran-jjim)",
+        desc: "Fluffy volcanic Korean steamed egg custard topped with chopped spring onions.",
+        maxPerRound: 1,
+        unit: "earthen bowl",
+        badge: "Kids & Adults Love",
+        emoji: "🥚",
+        image: "https://images.unsplash.com/photo-1482049016688-2d3e1b311543?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "kitchen-3",
+        category: "kitchen",
+        korean: "떡볶이",
+        name: "Tteokbokki",
+        desc: "Chewy cylindrical rice cakes simmered in fiery-sweet gochujang street sauce.",
+        maxPerRound: 2,
+        unit: "plate",
+        badge: "Street Classic",
+        emoji: "🌶️",
+        image: "https://images.unsplash.com/photo-1635363638580-c2809d049eee?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "kitchen-4",
+        category: "kitchen",
+        korean: "잡채",
+        name: "Japchae Glass Noodles",
+        desc: "Stir-fried sweet potato glass noodles with bell peppers, spinach, and sesame oil.",
+        maxPerRound: 2,
+        unit: "plate",
+        badge: "Savory",
+        emoji: "🍜",
+        image: "https://images.unsplash.com/photo-1552611052-33e04de081de?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "kitchen-5",
+        category: "kitchen",
+        korean: "공기밥",
+        name: "Steamed Korean Rice",
+        desc: "Warm, fluffy short-grain white rice perfect for pairing with grilled meats.",
+        maxPerRound: 4,
+        unit: "bowl",
+        badge: "Unlimited",
+        emoji: "🍚",
+        image: "https://images.unsplash.com/photo-1516684732162-798a0062be99?auto=format&fit=crop&w=600&q=80"
+      },
+
+      // 4. Sauces & Wraps
+      {
+        id: "sauces-1",
+        category: "sauces",
+        korean: "상추쌈",
+        name: "Fresh Lettuce Basket",
+        desc: "Crisp hydroponic green leaf lettuce washed and chilled for ssam wraps.",
+        maxPerRound: 2,
+        unit: "basket",
+        badge: "Farm Fresh",
+        emoji: "🥗",
+        image: "https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "sauces-2",
+        category: "sauces",
+        korean: "쌈장",
+        name: "Ssamjang Dipping Paste",
+        desc: "Authentic savory blend of fermented soybean paste (doenjang), chili paste, and garlic.",
+        maxPerRound: 3,
+        unit: "dip cup",
+        badge: "Essential",
+        emoji: "🥣",
+        image: "https://images.unsplash.com/photo-1472476443507-c7a5948772fc?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "sauces-3",
+        category: "sauces",
+        korean: "기름장",
+        name: "Sesame Oil & Sea Salt",
+        desc: "Roasted Korean sesame oil with coarse sea salt and cracked pepper for beef belly.",
+        maxPerRound: 3,
+        unit: "dip cup",
+        badge: "For Beef",
+        emoji: "🫒",
+        image: "https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "sauces-4",
+        category: "sauces",
+        korean: "마늘 & 청양고추",
+        name: "Sliced Garlic & Green Chili",
+        desc: "Fresh raw garlic slices (great for grilling!) and spicy green chili rings.",
+        maxPerRound: 3,
+        unit: "dish",
+        badge: "Aromatic",
+        emoji: "🌶️",
+        image: "https://images.unsplash.com/photo-1588252303782-cb80119abd6d?auto=format&fit=crop&w=600&q=80"
+      },
+
+      // 5. Drinks & Add-ons
+      {
+        id: "drinks-1",
+        category: "drinks",
+        korean: "아이스티",
+        name: "Bottomless House Iced Tea",
+        desc: "Refreshing chilled lemon-peach iced tea pitcher refill for the whole table.",
+        maxPerRound: 2,
+        unit: "pitcher",
+        badge: "Unli Drink",
+        emoji: "🍹",
+        image: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "drinks-2",
+        category: "drinks",
+        korean: "얼음물",
+        name: "Pitcher of Ice Cold Water",
+        desc: "Purified ice-cold drinking water pitcher.",
+        maxPerRound: 2,
+        unit: "pitcher",
+        badge: "Complimentary",
+        emoji: "💧",
+        image: "https://images.unsplash.com/photo-1548839140-29a749e1cf4d?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "drinks-3",
+        category: "drinks",
+        korean: "모짜렐라 치즈",
+        name: "Extra Melted Cheese Dip",
+        desc: "Gooey mozzarella & cheddar fondue tray placed right on the edge of your grill.",
+        maxPerRound: 2,
+        unit: "grill tray",
+        badge: "Unli Cheese",
+        emoji: "🧀",
+        image: "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?auto=format&fit=crop&w=600&q=80"
+      }
+    ];
+
+    const CATEGORY_LABELS = {
+      all: "All Unlimited Menu Items",
+      meats: "Premium Meats (Pork & Beef)",
+      banchan: "Banchan (Korean Side Dishes)",
+      kitchen: "Hot Kitchen & Soups",
+      sauces: "Sauces & Fresh Wraps",
+      drinks: "Drinks & Grill Add-ons"
+    };
+
+    // ------------------------------------------------------------------------
+    // B. APPLICATION STATE
+    // ------------------------------------------------------------------------
+    const state = {
+      tableNumber: "",
+      receiptNumber: "",
+      activeCategory: "all",
+      cart: {}, // { itemId: quantity }
+      orderHistory: [] // Array of submitted order objects
+    };
+
+    // ------------------------------------------------------------------------
+    // C. DOM ELEMENT REFERENCES
+    // ------------------------------------------------------------------------
+    const els = {
+      gate: document.getElementById("verificationGate"),
+      verificationForm: document.getElementById("verificationForm"),
+      tableSelect: document.getElementById("tableSelect"),
+      receiptInput: document.getElementById("receiptInput"),
+      tableError: document.getElementById("tableError"),
+      receiptError: document.getElementById("receiptError"),
+      fillDemoBtn: document.getElementById("fillDemoBtn"),
+
+      activeTableDisplay: document.getElementById("activeTableDisplay"),
+      activeReceiptDisplay: document.getElementById("activeReceiptDisplay"),
+      switchSessionBtn: document.getElementById("switchSessionBtn"),
+
+      categoryTabs: document.getElementById("categoryTabs"),
+      currentCategoryTitle: document.getElementById("currentCategoryTitle"),
+      itemCountLabel: document.getElementById("itemCountLabel"),
+      menuGrid: document.getElementById("menuGrid"),
+
+      floatingTray: document.getElementById("floatingTray"),
+      trayTotalCount: document.getElementById("trayTotalCount"),
+      trayItemSummary: document.getElementById("trayItemSummary"),
+      openCartBtn: document.getElementById("openCartBtn"),
+
+      backdrop: document.getElementById("modalBackdrop"),
+      cartDrawer: document.getElementById("cartDrawer"),
+      closeCartBtn: document.getElementById("closeCartBtn"),
+      cartItemsContainer: document.getElementById("cartItemsContainer"),
+      kitchenNotes: document.getElementById("kitchenNotes"),
+      drawerTableTag: document.getElementById("drawerTableTag"),
+      submitOrderBtn: document.getElementById("submitOrderBtn"),
+
+      openHistoryBtn: document.getElementById("openHistoryBtn"),
+      historyCountBadge: document.getElementById("historyCountBadge"),
+      historyDrawer: document.getElementById("historyDrawer"),
+      closeHistoryBtn: document.getElementById("closeHistoryBtn"),
+      historyListContainer: document.getElementById("historyListContainer"),
+
+      confirmationModal: document.getElementById("confirmationModal"),
+      confirmTicketNo: document.getElementById("confirmTicketNo"),
+      confirmTableReceipt: document.getElementById("confirmTableReceipt"),
+      confirmItemCount: document.getElementById("confirmItemCount"),
+      confirmTime: document.getElementById("confirmTime"),
+      closeConfirmBtn: document.getElementById("closeConfirmBtn"),
+
+      toastMsg: document.getElementById("toastMsg")
+    };
+
+    // ------------------------------------------------------------------------
+    // D. INITIALIZATION & TABLE DROPDOWN POPULATION
+    // ------------------------------------------------------------------------
+    function init() {
+      // Populate Table 01 to Table 20
+      for (let i = 1; i <= 20; i++) {
+        const padded = String(i).padStart(2, "0");
+        const option = document.createElement("option");
+        option.value = `Table ${padded}`;
+        option.textContent = `Table ${padded} ${i <= 6 ? "(Window Booth)" : i <= 14 ? "(Main Grill Hall)" : "(VIP Group Table)"}`;
+        els.tableSelect.appendChild(option);
+      }
+
+      // Check URL query parameter support (e.g., ?table=07 for real QR codes!)
+      const urlParams = new URLSearchParams(window.location.search);
+      const qrTable = urlParams.get("table");
+      if (qrTable) {
+        const formatted = `Table ${qrTable.padStart(2, "0")}`;
+        els.tableSelect.value = formatted;
+      }
+
+      // Restore previous session from sessionStorage if refreshed during demo
+      const savedSession = sessionStorage.getItem("seoulFireSession");
+      if (savedSession) {
+        try {
+          const parsed = JSON.parse(savedSession);
+          if (parsed.tableNumber && parsed.receiptNumber) {
+            state.tableNumber = parsed.tableNumber;
+            state.receiptNumber = parsed.receiptNumber;
+            state.orderHistory = parsed.orderHistory || [];
+            unlockMenuUI();
+          }
+        } catch (err) {
+          console.warn("Could not restore session:", err);
+        }
+      }
+
+      renderMenu();
+      bindEvents();
+    }
+
+    // ------------------------------------------------------------------------
+    // E. VERIFICATION GATE LOGIC
+    // ------------------------------------------------------------------------
+    function validateAndUnlock(e) {
+      e.preventDefault();
+      let isValid = true;
+
+      const selectedTable = els.tableSelect.value.trim();
+      const enteredReceipt = els.receiptInput.value.trim().toUpperCase();
+
+      // Validate Table
+      if (!selectedTable) {
+        els.tableSelect.classList.add("error");
+        els.tableError.classList.add("visible");
+        isValid = false;
+      } else {
+        els.tableSelect.classList.remove("error");
+        els.tableError.classList.remove("visible");
+      }
+
+      // Validate Receipt Number (at least 4 chars)
+      if (enteredReceipt.length < 4) {
+        els.receiptInput.classList.add("error");
+        els.receiptError.classList.add("visible");
+        isValid = false;
+      } else {
+        els.receiptInput.classList.remove("error");
+        els.receiptError.classList.remove("visible");
+      }
+
+      if (!isValid) return;
+
+      // Save verified session
+      state.tableNumber = selectedTable;
+      state.receiptNumber = enteredReceipt;
+      persistSession();
+      unlockMenuUI();
+      showToast(`Verified! Welcome ${state.tableNumber}`);
+    }
+
+    function unlockMenuUI() {
+      els.activeTableDisplay.textContent = state.tableNumber;
+      els.activeReceiptDisplay.textContent = state.receiptNumber;
+      els.drawerTableTag.textContent = state.tableNumber;
+      els.historyCountBadge.textContent = state.orderHistory.length;
+      els.gate.classList.add("hidden");
+    }
+
+    function persistSession() {
+      sessionStorage.setItem(
+        "seoulFireSession",
+        JSON.stringify({
+          tableNumber: state.tableNumber,
+          receiptNumber: state.receiptNumber,
+          orderHistory: state.orderHistory
+        })
+      );
+    }
+
+    // ------------------------------------------------------------------------
+    // F. MENU RENDERING & QUANTITY CONTROLS
+    // ------------------------------------------------------------------------
+    function renderMenu() {
+      const filtered =
+        state.activeCategory === "all"
+          ? MENU_ITEMS
+          : MENU_ITEMS.filter((item) => item.category === state.activeCategory);
+
+      els.currentCategoryTitle.textContent = CATEGORY_LABELS[state.activeCategory];
+      els.itemCountLabel.textContent = `${filtered.length} item${filtered.length === 1 ? "" : "s"} available`;
+
+      els.menuGrid.innerHTML = filtered
+        .map((item) => {
+          const qty = state.cart[item.id] || 0;
+          const isSelected = qty > 0;
+
+          return `
+            <article class="menu-card ${isSelected ? "selected" : ""}" data-id="${item.id}">
+              <div class="card-media">
+                <div class="media-fallback">
+                  ${item.emoji}
+                  <span>${item.korean}</span>
+                </div>
+                <img
+                  src="${item.image}"
+                  alt="${item.name}"
+                  loading="lazy"
+                  onerror="this.style.display='none'"
+                />
+                <span class="card-badge-top">${item.badge}</span>
+                <span class="card-price-pill">₱0.00 &bull; Unli</span>
+              </div>
+              <div class="card-body">
+                <div class="card-korean-name">${item.korean}</div>
+                <h4 class="card-title">${item.name}</h4>
+                <p class="card-desc">${item.desc}</p>
+                <div class="card-footer">
+                  <span class="serving-limit">Max ${item.maxPerRound}/${item.unit.split(" ")[0]}</span>
+                  <div class="qty-stepper" aria-label="Quantity selector for ${item.name}">
+                    <button
+                      type="button"
+                      class="qty-btn"
+                      data-action="dec"
+                      data-id="${item.id}"
+                      ${qty === 0 ? "disabled" : ""}
+                      aria-label="Decrease quantity"
+                    >&minus;</button>
+                    <span class="qty-value ${qty > 0 ? "has-items" : ""}">${qty}</span>
+                    <button
+                      type="button"
+                      class="qty-btn"
+                      data-action="inc"
+                      data-id="${item.id}"
+                      ${qty >= item.maxPerRound ? "disabled" : ""}
+                      aria-label="Increase quantity"
+                    >+</button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function updateItemQuantity(itemId, delta) {
+      const item = MENU_ITEMS.find((m) => m.id === itemId);
+      if (!item) return;
+
+      const currentQty = state.cart[itemId] || 0;
+      const nextQty = currentQty + delta;
+
+      if (nextQty < 0) return;
+
+      if (nextQty > item.maxPerRound) {
+        showToast(`Limit: Max ${item.maxPerRound} per round for ${item.name}`);
+        return;
+      }
+
+      if (nextQty === 0) {
+        delete state.cart[itemId];
+      } else {
+        state.cart[itemId] = nextQty;
+      }
+
+      renderMenu();
+      updateFloatingTray();
+
+      // If cart drawer is open, keep it synced
+      if (els.cartDrawer.classList.contains("open")) {
+        renderCartDrawer();
+      }
+    }
+
+    function getTotalCartCount() {
+      return Object.values(state.cart).reduce((sum, qty) => sum + qty, 0);
+    }
+
+    function updateFloatingTray() {
+      const total = getTotalCartCount();
+      els.trayTotalCount.textContent = total;
+      els.trayItemSummary.textContent = `${total} ${total === 1 ? "plate/item" : "plates/items"} selected`;
+
+      if (total > 0) {
+        els.floatingTray.classList.add("visible");
+      } else {
+        els.floatingTray.classList.remove("visible");
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // G. CART DRAWER, ORDER SUBMISSION & HISTORY
+    // ------------------------------------------------------------------------
+    function openDrawer(drawerEl) {
+      closeAllModals();
+      els.backdrop.classList.add("open");
+      drawerEl.classList.add("open");
+    }
+
+    function closeAllModals() {
+      els.backdrop.classList.remove("open");
+      els.cartDrawer.classList.remove("open");
+      els.historyDrawer.classList.remove("open");
+      els.confirmationModal.classList.remove("open");
+    }
+
+    function renderCartDrawer() {
+      const entries = Object.entries(state.cart);
+      if (entries.length === 0) {
+        closeAllModals();
+        return;
+      }
+
+      els.cartItemsContainer.innerHTML = entries
+        .map(([itemId, qty]) => {
+          const item = MENU_ITEMS.find((m) => m.id === itemId);
+          return `
+            <div class="cart-item-row">
+              <div class="cart-item-info">
+                <strong>${item.name}</strong>
+                <span>${item.korean} &bull; ${item.unit}</span>
+              </div>
+              <div class="qty-stepper">
+                <button type="button" class="qty-btn" data-action="dec" data-id="${item.id}">&minus;</button>
+                <span class="qty-value has-items">${qty}</span>
+                <button
+                  type="button"
+                  class="qty-btn"
+                  data-action="inc"
+                  data-id="${item.id}"
+                  ${qty >= item.maxPerRound ? "disabled" : ""}
+                >+</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function submitRefillOrder() {
+      const entries = Object.entries(state.cart);
+      if (entries.length === 0) return;
+
+      const totalPlates = getTotalCartCount();
+      const ticketNumber = `#SF-${Math.floor(1000 + Math.random() * 9000)}`;
+      const now = new Date();
+      const timeFormatted = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      const orderItems = entries.map(([itemId, qty]) => {
+        const item = MENU_ITEMS.find((m) => m.id === itemId);
+        return {
+          name: item.name,
+          korean: item.korean,
+          qty
+        };
+      });
+
+      const orderRecord = {
+        ticketNumber,
+        tableNumber: state.tableNumber,
+        receiptNumber: state.receiptNumber,
+        time: timeFormatted,
+        totalPlates,
+        notes: els.kitchenNotes.value.trim(),
+        items: orderItems,
+        status: "Sent to Kitchen / Preparing"
+      };
+
+      // Add to history (newest first)
+      state.orderHistory.unshift(orderRecord);
+      els.historyCountBadge.textContent = state.orderHistory.length;
+
+      // Clear cart & notes
+      state.cart = {};
+      els.kitchenNotes.value = "";
+      persistSession();
+
+      // Update UI
+      renderMenu();
+      updateFloatingTray();
+      closeAllModals();
+
+      // Show animated confirmation modal
+      els.confirmTicketNo.textContent = orderRecord.ticketNumber;
+      els.confirmTableReceipt.textContent = `${orderRecord.tableNumber} • ${orderRecord.receiptNumber}`;
+      els.confirmItemCount.textContent = `${orderRecord.totalPlates} ${orderRecord.totalPlates === 1 ? "item" : "items"}`;
+      els.confirmTime.textContent = orderRecord.time;
+
+      els.backdrop.classList.add("open");
+      els.confirmationModal.classList.add("open");
+    }
+
+    function renderHistoryDrawer() {
+      if (state.orderHistory.length === 0) {
+        els.historyListContainer.innerHTML = `
+          <div style="text-align: center; padding: 2.5rem 1rem; color: var(--text-secondary);">
+            <div style="font-size: 2.2rem; margin-bottom: 0.5rem;">🥢</div>
+            <strong style="display: block; color: var(--text-primary); margin-bottom: 0.25rem;">No Refill Rounds Yet</strong>
+            <p style="font-size: 0.83rem;">Your submitted grill and side dish orders for ${state.tableNumber} will appear here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      els.historyListContainer.innerHTML = state.orderHistory
+        .map(
+          (order, idx) => `
+          <div class="history-card">
+            <div class="history-card-top">
+              <div>
+                <strong style="font-size: 0.92rem; color: var(--text-primary);">Round #${state.orderHistory.length - idx} (${order.ticketNumber})</strong>
+                <div style="font-size: 0.74rem; color: var(--text-muted);">${order.time} &bull; ${order.tableNumber}</div>
+              </div>
+              <span class="status-pill-preparing">${order.status}</span>
+            </div>
+            <ul class="history-items-list">
+              ${order.items
+                .map(
+                  (it) => `
+                  <li>
+                    <span>${it.name}</span>
+                    <strong style="color: var(--text-primary);">&times;${it.qty}</strong>
+                  </li>
+                `
+                )
+                .join("")}
+            </ul>
+            ${
+              order.notes
+                ? `<div style="margin-top: 0.5rem; padding-top: 0.45rem; border-top: 1px dashed var(--border-subtle); font-size: 0.76rem; color: var(--brand-amber);">Note: "${order.notes}"</div>`
+                : ""
+            }
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    // ------------------------------------------------------------------------
+    // H. EVENT LISTENERS & TOAST HELPER
+    // ------------------------------------------------------------------------
+    let toastTimer;
+    function showToast(message) {
+      els.toastMsg.textContent = message;
+      els.toastMsg.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toastMsg.classList.remove("show");
+      }, 2400);
+    }
+
+    function bindEvents() {
+      // Verification form submit
+      els.verificationForm.addEventListener("submit", validateAndUnlock);
+
+      // Quick Demo Fill button for classroom presentation
+      els.fillDemoBtn.addEventListener("click", () => {
+        els.tableSelect.value = "Table 07";
+        els.receiptInput.value = "OR-2026-8841";
+        els.tableSelect.classList.remove("error");
+        els.receiptInput.classList.remove("error");
+        els.tableError.classList.remove("visible");
+        els.receiptError.classList.remove("visible");
+        showToast("Demo Table 07 & Receipt filled!");
+      });
+
+      // Switch Table / Receipt button
+      els.switchSessionBtn.addEventListener("click", () => {
+        els.tableSelect.value = state.tableNumber || "";
+        els.receiptInput.value = state.receiptNumber || "";
+        els.gate.classList.remove("hidden");
+      });
+
+      // Category filter pills
+      els.categoryTabs.addEventListener("click", (e) => {
+        const btn = e.target.closest(".cat-pill");
+        if (!btn) return;
+
+        document.querySelectorAll(".cat-pill").forEach((pill) => pill.classList.remove("active"));
+        btn.classList.add("active");
+
+        state.activeCategory = btn.dataset.category;
+        renderMenu();
+      });
+
+      // Delegate +/- stepper clicks on Menu Grid and Cart Drawer
+      document.addEventListener("click", (e) => {
+        const stepperBtn = e.target.closest(".qty-btn");
+        if (!stepperBtn) return;
+
+        const id = stepperBtn.dataset.id;
+        const action = stepperBtn.dataset.action;
+        updateItemQuantity(id, action === "inc" ? 1 : -1);
+      });
+
+      // Open & Close Cart Drawer
+      els.openCartBtn.addEventListener("click", () => {
+        renderCartDrawer();
+        openDrawer(els.cartDrawer);
+      });
+      els.closeCartBtn.addEventListener("click", closeAllModals);
+
+      // Submit Order
+      els.submitOrderBtn.addEventListener("click", submitRefillOrder);
+
+      // Open & Close Order History Drawer
+      els.openHistoryBtn.addEventListener("click", () => {
+        renderHistoryDrawer();
+        openDrawer(els.historyDrawer);
+      });
+      els.closeHistoryBtn.addEventListener("click", closeAllModals);
+
+      // Close Confirmation Modal & Backdrop
+      els.closeConfirmBtn.addEventListener("click", closeAllModals);
+      els.backdrop.addEventListener("click", closeAllModals);
+    }
+
+    // Boot application
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
